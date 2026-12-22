@@ -20,7 +20,7 @@
     "require": {
         "php": "^8.3",
         "bacon/bacon-qr-code": "^3.1",
-        "laravel/framework": "^13.48",
+        "laravel/framework": "^13.49",
         "laravel/tinker": "^3.0",
         "livewire/livewire": "^4.4"
     },
