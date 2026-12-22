@@ -14,7 +14,10 @@
         </div>
         <div class="mb-4">
             <label for="description" class="block text-sm font-medium">Details</label>
-            <textarea id="description" name="description" rows="5" required minlength="10" maxlength="2000" class="field-input" @error('description') aria-invalid="true" @enderror>{{ old('description') }}</textarea>
+            <textarea id="description" name="description" rows="5" required minlength="10" maxlength="2000" class="field-input" @error('description') aria-invalid="true" aria-describedby="description-error" @enderror>{{ old('description') }}</textarea>
+            @error('description')
+                <p id="description-error" class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p>
+            @enderror
         </div>
         <button class="btn-primary">Send report</button>
     </form>

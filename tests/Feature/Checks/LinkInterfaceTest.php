@@ -74,4 +74,14 @@ class LinkInterfaceTest extends TestCase
             $this->assertAccessibleMarkup($this->get($url)->assertStatus($status)->getContent(), $url);
         }
     }
+
+    public function test_a_report_error_is_shown_beside_the_details_box(): void
+    {
+        $html = $this->from('/report')->followingRedirects()
+            ->post(route('reports.store'), ['alias' => 'no-such-link', 'category' => 'other', 'description' => 'short'])
+            ->getContent();
+
+        $this->assertStringContainsString('aria-describedby="description-error"', $html);
+        $this->assertMatchesRegularExpression('/<p id="description-error"[^>]*>[^<]*10 characters/', $html);
+    }
 }
