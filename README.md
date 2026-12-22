@@ -68,6 +68,12 @@ At 360 px, from the keyboard-only browser pass (more, and 1280 px versions, in [
 
 Set `APP_URL` to the address people will see, because QR codes and copied links are built from it.
 
+## Download and install
+
+From v0.1.1 on, each [release](https://github.com/sreeni90/shortlink/releases) has an install ZIP, `shortlink-<version>-install.zip`, and its `.sha256` file. The `Release package` workflow builds both from the release's tag and attaches them when the release is published. The ZIP holds production dependencies and compiled assets, so the host needs neither Composer nor npm. Follow [docs/INSTALL.md](docs/INSTALL.md) to upload it and run the browser installer.
+
+v0.1.0 has no ZIP on its release page. Install it from source (`composer install --no-dev --optimize-autoloader`, then `npm ci && npm run build`, then the steps under "Source checkout" in [docs/INSTALL.md](docs/INSTALL.md)), or build the ZIP yourself from the `v0.1.0` tag with `scripts/build-release.sh 0.1.0`.
+
 ## Quick start
 
 From the release ZIP on shared hosting, follow [docs/INSTALL.md](docs/INSTALL.md). From source:
