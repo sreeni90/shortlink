@@ -8,6 +8,9 @@
             @if ($link->expires_at)
                 <p class="mt-2 text-sm">{{ $link->isExpired() ? 'Expired' : 'Expires' }} {{ $link->expires_at->copy()->setTimezone($workspace->timezone ?: 'UTC')->format('j M Y, H:i') }} ({{ $workspace->timezone ?: 'UTC' }})</p>
             @endif
+            @if ($link->isDomainSuspended())
+                <p class="mt-2 text-sm text-red-800 dark:text-red-300">The site operator suspended the domain {{ $link->domain->hostname }}, so this link is stopped too.</p>
+            @endif
             @if ($link->isSuspended())
                 <p class="mt-2 text-sm text-red-800 dark:text-red-300">Suspended by the site operator{{ $link->suspension_reason ? ': '.$link->suspension_reason : '' }}.</p>
             @endif

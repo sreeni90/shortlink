@@ -25,9 +25,13 @@ document.addEventListener('click', async (event) => {
 document.querySelectorAll('[data-alias-input]').forEach((input) => {
     const preview = document.querySelector('[data-alias-preview]');
     if (!preview) return;
+    const domain = document.querySelector('[data-domain-select]');
     const update = () => {
         const alias = input.value.trim().toLowerCase();
-        preview.textContent = preview.dataset.base + (alias || preview.dataset.random);
+        const base = domain ? domain.selectedOptions[0].dataset.base : preview.dataset.base;
+        preview.textContent = base + (alias || preview.dataset.random);
     };
     input.addEventListener('input', update);
+    domain?.addEventListener('change', update);
+    update();
 });

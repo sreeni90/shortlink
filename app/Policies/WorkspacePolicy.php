@@ -69,6 +69,17 @@ class WorkspacePolicy
         return $this->atLeast($user, $workspace, Role::Member);
     }
 
+    /** API keys act with manager rights, so only managers and the owner make or revoke them. */
+    public function manageApiKeys(User $user, Workspace $workspace): bool
+    {
+        return $user->hasVerifiedEmail() && $this->atLeast($user, $workspace, Role::Manager);
+    }
+
+    public function manageDomains(User $user, Workspace $workspace): bool
+    {
+        return $this->atLeast($user, $workspace, Role::Manager);
+    }
+
     public function retryDelivery(User $user, Workspace $workspace): bool
     {
         return $this->atLeast($user, $workspace, Role::Owner);

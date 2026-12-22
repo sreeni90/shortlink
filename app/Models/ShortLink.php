@@ -38,6 +38,12 @@ class ShortLink extends Model
         return $this->belongsTo(Workspace::class);
     }
 
+    /** The branded domain the link was created on, or null for the installation's own address. */
+    public function domain(): BelongsTo
+    {
+        return $this->belongsTo(LinkDomain::class, 'link_domain_id');
+    }
+
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
@@ -61,6 +67,12 @@ class ShortLink extends Model
     public function isSuspended(): bool
     {
         return $this->suspended_at !== null;
+    }
+
+    /** An operator suspended the branded domain the link lives on. */
+    public function isDomainSuspended(): bool
+    {
+        return $this->link_domain_id !== null && $this->domain?->isSuspended() === true;
     }
 
     public function isPaused(): bool
@@ -89,15 +101,20 @@ class ShortLink extends Model
         };
     }
 
-    /** The printed address. It depends on the alias only, never on the destination. */
+    /**
+     * The printed address. It depends on the alias and the domain chosen at
+     * creation only, never on the destination, so editing keeps it.
+     */
     public function publicUrl(): string
     {
-        return self::publicUrlFor($this->alias);
+        return self::publicUrlFor($this->alias, $this->link_domain_id ? $this->domain : null);
     }
 
-    public static function publicUrlFor(string $alias): string
+    public static function publicUrlFor(string $alias, ?LinkDomain $domain = null): string
     {
-        return rtrim((string) config('app.url'), '/').'/r/'.$alias;
+        $base = $domain ? $domain->baseUrl() : rtrim((string) config('app.url'), '/');
+
+        return $base.'/r/'.$alias;
     }
 
     public function destinationHost(): string

@@ -11,8 +11,12 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeliveryController;
 use App\Http\Controllers\InstallController;
 use App\Http\Controllers\InvitationController;
+use App\Http\Controllers\Links\ApiKeyController;
+use App\Http\Controllers\Links\BulkImportController;
+use App\Http\Controllers\Links\LinkDomainController;
 use App\Http\Controllers\Links\ShortLinkController;
 use App\Http\Controllers\MembersController;
+use App\Http\Controllers\Operator\DomainReviewController;
 use App\Http\Controllers\Operator\LinkReviewController;
 use App\Http\Controllers\Operator\OperatorController;
 use App\Http\Controllers\ProfileController;
@@ -95,6 +99,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/links/{link}/suspend', [LinkReviewController::class, 'suspend'])->whereNumber('link')->name('links.suspend');
         Route::post('/links/{link}/restore', [LinkReviewController::class, 'restore'])->whereNumber('link')->name('links.restore');
         Route::post('/reports/{report}/dismiss', [LinkReviewController::class, 'dismiss'])->whereNumber('report')->name('reports.dismiss');
+
+        Route::get('/domains', [DomainReviewController::class, 'index'])->name('domains.index');
+        Route::post('/domains/{domain}/suspend', [DomainReviewController::class, 'suspend'])->whereNumber('domain')->name('domains.suspend');
+        Route::post('/domains/{domain}/restore', [DomainReviewController::class, 'restore'])->whereNumber('domain')->name('domains.restore');
     });
 
     // Workspace routes resolve {ws} through the user's active membership.
@@ -115,6 +123,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         Route::get('/links', [ShortLinkController::class, 'index'])->name('links.index');
         Route::get('/links/create', [ShortLinkController::class, 'create'])->name('links.create');
+        Route::get('/links/import', [BulkImportController::class, 'create'])->name('links.import');
+        Route::post('/links/import', [BulkImportController::class, 'store'])->middleware('throttle:link-imports')->name('links.import.store');
+        Route::get('/links/import/template.csv', [BulkImportController::class, 'template'])->name('links.import.template');
+        Route::get('/links/import/{import}', [BulkImportController::class, 'show'])->whereNumber('import')->name('links.import.show');
+        Route::get('/links/import/{import}/result.csv', [BulkImportController::class, 'download'])->whereNumber('import')->name('links.import.download');
         Route::post('/links', [ShortLinkController::class, 'store'])->name('links.store');
         Route::get('/links/{link}', [ShortLinkController::class, 'show'])->whereNumber('link')->name('links.show');
         Route::get('/links/{link}/edit', [ShortLinkController::class, 'edit'])->whereNumber('link')->name('links.edit');
@@ -123,6 +136,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::delete('/links/{link}', [ShortLinkController::class, 'destroy'])->whereNumber('link')->name('links.destroy');
         Route::get('/links/{link}/qr', [ShortLinkController::class, 'qr'])->whereNumber('link')->name('links.qr');
         Route::get('/links/{link}/export', [ShortLinkController::class, 'export'])->whereNumber('link')->name('links.export');
+
+        Route::get('/domains', [LinkDomainController::class, 'index'])->name('domains.index');
+        Route::post('/domains', [LinkDomainController::class, 'store'])->name('domains.store');
+        Route::post('/domains/{domain}/verify', [LinkDomainController::class, 'verify'])->whereNumber('domain')->middleware('throttle:domain-checks')->name('domains.verify');
+        Route::delete('/domains/{domain}', [LinkDomainController::class, 'destroy'])->whereNumber('domain')->name('domains.destroy');
+
+        Route::get('/api-keys', [ApiKeyController::class, 'index'])->name('api-keys.index');
+        Route::post('/api-keys', [ApiKeyController::class, 'store'])->name('api-keys.store');
+        Route::delete('/api-keys/{key}', [ApiKeyController::class, 'destroy'])->whereNumber('key')->name('api-keys.destroy');
 
         Route::post('/deliveries/{delivery}/retry', [DeliveryController::class, 'retry'])->whereNumber('delivery')->name('deliveries.retry');
     });

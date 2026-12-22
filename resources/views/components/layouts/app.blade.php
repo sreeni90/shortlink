@@ -10,6 +10,8 @@
         $links[] = ['Members', route('workspaces.members', $workspace->slug), request()->routeIs('workspaces.members')];
         $links[] = ['Files', route('files.index', $workspace->slug), request()->routeIs('files.*')];
         if ($role && $role->atLeast(\App\Enums\Role::Manager)) {
+            $links[] = ['Domains', route('domains.index', $workspace->slug), request()->routeIs('domains.*')];
+            $links[] = ['API keys', route('api-keys.index', $workspace->slug), request()->routeIs('api-keys.*')];
             $links[] = ['Activity', route('activity.index', $workspace->slug), request()->routeIs('activity.*')];
             $links[] = ['Settings', route('workspaces.settings', $workspace->slug), request()->routeIs('workspaces.settings')];
         }
@@ -42,6 +44,7 @@
                     <a href="{{ route('profile.edit') }}" class="rounded px-3 py-3" @if (request()->routeIs('profile.*')) aria-current="page" @endif>Profile</a>
                     @if ($user?->is_operator)
                         <a href="{{ route('operator.links.index') }}" class="rounded px-3 py-3" @if (request()->routeIs('operator.links.*')) aria-current="page" @endif>Abuse review</a>
+                        <a href="{{ route('operator.domains.index') }}" class="rounded px-3 py-3" @if (request()->routeIs('operator.domains.*')) aria-current="page" @endif>Domains review</a>
                         <a href="{{ route('operator.show') }}" class="rounded px-3 py-3" @if (request()->routeIs('operator.show')) aria-current="page" @endif>Installation</a>
                     @endif
                     <form method="POST" action="{{ route('logout') }}">@csrf<button class="w-full rounded px-3 py-3 text-left">Sign out</button></form>
@@ -52,6 +55,7 @@
                 <a href="{{ route('profile.edit') }}" class="hover:underline" @if (request()->routeIs('profile.*')) aria-current="page" @endif>Profile</a>
                 @if ($user?->is_operator)
                     <a href="{{ route('operator.links.index') }}" class="hover:underline" @if (request()->routeIs('operator.links.*')) aria-current="page" @endif>Abuse review</a>
+                    <a href="{{ route('operator.domains.index') }}" class="hover:underline" @if (request()->routeIs('operator.domains.*')) aria-current="page" @endif>Domains review</a>
                     <a href="{{ route('operator.show') }}" class="hover:underline" @if (request()->routeIs('operator.show')) aria-current="page" @endif>Installation</a>
                 @endif
                 <form method="POST" action="{{ route('logout') }}">@csrf<button class="hover:underline">Sign out</button></form>

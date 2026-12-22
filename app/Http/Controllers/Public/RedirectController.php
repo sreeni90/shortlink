@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Models\LinkDomain;
 use App\Models\ShortLink;
 use App\ShortLinks\Alias;
 use App\ShortLinks\Destination;
@@ -29,7 +30,7 @@ class RedirectController extends Controller
 
     public function show(Request $request, UnlockGrants $grants, VisitRecorder $visits, string $alias): Response
     {
-        $link = $this->find($alias);
+        $link = $this->find($request, $alias);
 
         if ($stop = $this->refusal($link)) {
             return $stop;
@@ -46,7 +47,7 @@ class RedirectController extends Controller
 
     public function unlock(Request $request, UnlockGrants $grants, string $alias): Response
     {
-        $link = $this->find($alias);
+        $link = $this->find($request, $alias);
 
         if ($stop = $this->refusal($link)) {
             return $stop;
@@ -81,19 +82,27 @@ class RedirectController extends Controller
         return redirect()->route('links.redirect', $link->alias, 303);
     }
 
-    private function find(string $alias): ShortLink
+    private function find(Request $request, string $alias): ShortLink
     {
         $alias = Alias::normalize($alias);
         abort_unless(Alias::isValid($alias), 404);
 
         // Deleted links are excluded, so their reserved aliases return 404.
-        return ShortLink::query()->where('alias', $alias)->firstOr(fn () => abort(404));
+        $query = ShortLink::query()->with('domain')->where('alias', $alias);
+
+        // On a branded domain only that domain's links exist.
+        $domain = $request->attributes->get('link_domain');
+        if ($domain instanceof LinkDomain) {
+            $query->where('link_domain_id', $domain->getKey());
+        }
+
+        return $query->firstOr(fn () => abort(404));
     }
 
-    /** Suspension first, then owner status, then expiry. */
+    /** Suspension (of the link or its domain) first, then owner status, then expiry. */
     private function refusal(ShortLink $link): ?Response
     {
-        if ($link->isSuspended()) {
+        if ($link->isSuspended() || $link->isDomainSuspended()) {
             return response()->view('redirect.suspended', ['link' => $link], 410);
         }
 

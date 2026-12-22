@@ -15,7 +15,10 @@
             </div>
             <button class="btn-secondary">Filter</button>
         </form>
-        <a href="{{ route('links.create', $workspace->slug) }}" class="btn-primary sm:ml-auto">New link</a>
+        <div class="flex flex-wrap gap-2 sm:ml-auto">
+            <a href="{{ route('links.import', $workspace->slug) }}" class="btn-secondary">Import CSV</a>
+            <a href="{{ route('links.create', $workspace->slug) }}" class="btn-primary">New link</a>
+        </div>
     </div>
 
     <section class="card" aria-labelledby="library-heading">

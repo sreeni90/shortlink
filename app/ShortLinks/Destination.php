@@ -13,6 +13,9 @@ class Destination
 {
     public const MAX_LENGTH = 2048;
 
+    /** Returns the branded hostnames that serve links. Set by AppServiceProvider. */
+    public static ?\Closure $servedHosts = null;
+
     /** A human-readable reason the address is refused, or null when it is acceptable. */
     public static function problem(string $url, array $ownHosts = []): ?string
     {
@@ -107,7 +110,7 @@ class Destination
     /** Hosts that serve this installation. */
     public static function ownHosts(array $extra = []): array
     {
-        $hosts = $extra;
+        $hosts = array_merge($extra, self::$servedHosts ? (self::$servedHosts)() : []);
         $appHost = parse_url((string) config('app.url'), PHP_URL_HOST);
         if ($appHost) {
             $hosts[] = $appHost;

@@ -1,6 +1,9 @@
 @php($fieldId = 'reason-'.$link->id.'-'.\Illuminate\Support\Str::lower(\Illuminate\Support\Str::random(6)))
 <div class="rounded-md border border-zinc-200 p-3 dark:border-zinc-700">
-    <p class="font-mono text-sm break-all">/r/{{ $link->alias }}{{ $link->trashed() ? ' (deleted)' : '' }}</p>
+    <p class="font-mono text-sm break-all">{{ $link->link_domain_id && $link->domain ? $link->domain->hostname : '' }}/r/{{ $link->alias }}{{ $link->trashed() ? ' (deleted)' : '' }}</p>
+    @if ($link->link_domain_id && $link->domain)
+        <p class="text-sm">On branded domain {{ $link->domain->hostname }}{{ $link->domain->isSuspended() ? ' (domain suspended)' : '' }}. <a class="link" href="{{ route('operator.domains.index', ['q' => $link->domain->hostname]) }}">Review the domain</a></p>
+    @endif
     <p class="text-sm break-all">Destination: {{ $link->destination }}</p>
     <p class="text-sm text-zinc-600 dark:text-zinc-400">Workspace: {{ $link->workspace?->name }} · Owner status: {{ $link->displayStatus() }}</p>
     @if ($link->isSuspended())

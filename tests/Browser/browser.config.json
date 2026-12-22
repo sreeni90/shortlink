@@ -18,7 +18,11 @@
         "/profile",
         "/workspaces/create",
         "/operator",
-        "/operator/links"
+        "/operator/links",
+        "/w/{ws}/links/import",
+        "/w/{ws}/domains",
+        "/w/{ws}/api-keys",
+        "/operator/domains"
     ],
     "exclude": [
         "^/logout",
@@ -31,7 +35,7 @@
         "^/r/",
         "/qr$"
     ],
-    "maxPages": 30,
+    "maxPages": 36,
     "errorForms": [
         {
             "name": "sign in with a wrong password",
@@ -103,6 +107,24 @@
                 "#field-destination": "not a web address",
                 "#field-alias": "Bad Alias!"
             }
+        },
+        {
+            "name": "branded domain that is an IP address",
+            "path": "/w/{ws}/domains",
+            "signedIn": true,
+            "removeRequired": true,
+            "fields": {
+                "#field-hostname": "192.0.2.1"
+            }
+        },
+        {
+            "name": "API key without a name",
+            "path": "/w/{ws}/api-keys",
+            "signedIn": true,
+            "removeRequired": true,
+            "fields": {
+                "#field-name": ""
+            }
         }
     ],
     "keyScreens": [
@@ -150,6 +172,31 @@
             "name": "members",
             "match": "^/w/[^/]+/members$",
             "label": "Members"
+        },
+        {
+            "name": "import",
+            "match": "^/w/[^/]+/links/import$",
+            "label": "Import links from CSV"
+        },
+        {
+            "name": "domains",
+            "match": "^/w/[^/]+/domains$",
+            "label": "Branded domains"
+        },
+        {
+            "name": "domains-error",
+            "match": "^/w/[^/]+/domains-error$",
+            "label": "Branded domains with an error"
+        },
+        {
+            "name": "api-keys",
+            "match": "^/w/[^/]+/api-keys$",
+            "label": "API keys"
+        },
+        {
+            "name": "domain-review",
+            "match": "^/operator/domains$",
+            "label": "Domains review (operator)"
         }
     ]
 }

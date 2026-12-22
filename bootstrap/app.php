@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Middleware\AuthenticateApiKey;
+use App\Http\Middleware\BrandedHost;
 use App\Http\Middleware\EnsureInstalled;
 use App\Http\Middleware\EnsureOperator;
 use App\Http\Middleware\PrivateNoStore;
@@ -14,15 +16,18 @@ use Illuminate\Http\Request;
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(prepend: [EnsureInstalled::class], append: [SecurityHeaders::class]);
+        $middleware->web(prepend: [EnsureInstalled::class, BrandedHost::class], append: [SecurityHeaders::class]);
+        $middleware->api(prepend: [EnsureInstalled::class, BrandedHost::class], append: [SecurityHeaders::class, PrivateNoStore::class]);
         $middleware->alias([
             'workspace' => ResolveWorkspace::class,
             'operator' => EnsureOperator::class,
             'nostore' => PrivateNoStore::class,
+            'api.key' => AuthenticateApiKey::class,
             'recent.password' => RequireRecentPassword::class,
         ]);
         $middleware->redirectGuestsTo(fn () => route('login'));

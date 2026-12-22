@@ -3,6 +3,7 @@
 namespace App\Actions\Links;
 
 use App\Models\LinkChange;
+use App\Models\LinkDomain;
 use App\Models\ShortLink;
 use App\Models\User;
 use App\Models\Workspace;
@@ -22,13 +23,22 @@ use Illuminate\Validation\ValidationException;
 class CreateShortLink
 {
     /**
-     * @param  array{destination: string, alias?: ?string, password?: ?string, expires_at?: ?Carbon, creation_key?: ?string}  $data
+     * @param  array{destination: string, alias?: ?string, password?: ?string, expires_at?: ?Carbon, creation_key?: ?string, domain?: ?LinkDomain}  $data
      */
     public function handle(User $actor, Workspace $workspace, array $data): ShortLink
     {
         $key = $data['creation_key'] ?? null;
         if ($key && ($existing = $this->replayed($actor, $workspace, $key))) {
             return $existing;
+        }
+
+        // A branded domain must belong to this workspace and be serving links right now.
+        $domain = $data['domain'] ?? null;
+        if ($domain) {
+            $domain = $workspace->linkDomains()->whereKey($domain->getKey())->first();
+            if (! $domain?->isActive()) {
+                throw ValidationException::withMessages(['domain' => 'Choose a verified domain of this workspace.']);
+            }
         }
 
         $chosen = Alias::normalize($data['alias'] ?? null);
@@ -45,9 +55,10 @@ class CreateShortLink
             }
 
             try {
-                return DB::transaction(function () use ($actor, $workspace, $data, $alias, $key) {
+                return DB::transaction(function () use ($actor, $workspace, $data, $alias, $key, $domain) {
                     $link = ShortLink::query()->create([
                         'workspace_id' => $workspace->getKey(),
+                        'link_domain_id' => $domain?->getKey(),
                         'alias' => $alias,
                         'destination' => $data['destination'],
                         'status' => ShortLink::ENABLED,

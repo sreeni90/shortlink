@@ -6,6 +6,20 @@
         <x-field name="destination" label="Destination address" type="url" required maxlength="2048" placeholder="https://example.com/menu.pdf"
             help="The page the link opens. Only http:// and https:// addresses. It is never fetched by this server." />
 
+        @if ($domains->isNotEmpty())
+            <div class="mb-4">
+                <label for="field-domain" class="block text-sm font-medium text-zinc-800 dark:text-zinc-200">Domain</label>
+                <select id="field-domain" name="domain" class="field-input" data-domain-select aria-describedby="field-domain-help">
+                    <option value="" data-base="{{ $base }}">{{ parse_url($base, PHP_URL_HOST) }} (this site)</option>
+                    @foreach ($domains as $domain)
+                        <option value="{{ $domain->id }}" data-base="{{ \App\Models\ShortLink::publicUrlFor('', $domain) }}" @selected((string) old('domain') === (string) $domain->id)>{{ $domain->hostname }}</option>
+                    @endforeach
+                </select>
+                <p id="field-domain-help" class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">The domain is part of the printed address, so it cannot be changed later.</p>
+                @error('domain')<p class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p>@enderror
+            </div>
+        @endif
+
         <x-field name="alias" label="Alias" :value="$suggestedAlias" maxlength="40" pattern="[a-z0-9][a-z0-9\-]{2,38}[a-z0-9]" autocapitalize="none" spellcheck="false" data-alias-input
             help="4–40 lowercase letters, digits and dashes. Keep the suggestion, type your own, or clear it for a random alias." />
 

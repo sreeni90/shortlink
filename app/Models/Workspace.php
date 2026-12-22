@@ -60,6 +60,21 @@ class Workspace extends Model
         return $this->hasMany(ShortLink::class);
     }
 
+    public function linkDomains(): HasMany
+    {
+        return $this->hasMany(LinkDomain::class);
+    }
+
+    public function apiKeys(): HasMany
+    {
+        return $this->hasMany(ApiKey::class);
+    }
+
+    public function bulkImports(): HasMany
+    {
+        return $this->hasMany(BulkImport::class);
+    }
+
     public function isOwner(User $user): bool
     {
         return (int) $this->owner_user_id === (int) $user->getKey();

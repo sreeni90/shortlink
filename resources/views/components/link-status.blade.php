@@ -12,6 +12,9 @@
     @if ($link->isProtected())
         <span class="rounded border border-zinc-300 px-2 py-0.5 text-xs dark:border-zinc-600">Password</span>
     @endif
+    @if ($link->isDomainSuspended())
+        <span class="rounded border border-red-300 bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-900 dark:border-red-700 dark:bg-red-950 dark:text-red-100">Domain suspended by operator</span>
+    @endif
     @if ($link->isSuspended())
         {{-- Suspension is an operator decision, shown apart from the owner's own status. --}}
         <span class="rounded border border-red-300 bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-900 dark:border-red-700 dark:bg-red-950 dark:text-red-100">Suspended by operator</span>

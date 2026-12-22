@@ -47,6 +47,7 @@ class ShortLinkRequest extends FormRequest
             }];
             $rules['password'] = ['nullable', 'string', 'min:4', 'max:200'];
             $rules['creation_key'] = ['nullable', 'uuid'];
+            $rules['domain'] = ['nullable', 'integer'];
         } else {
             $rules['password_action'] = ['required', Rule::in(['keep', 'set', 'remove'])];
             $rules['password'] = ['nullable', 'required_if:password_action,set', 'string', 'min:4', 'max:200'];

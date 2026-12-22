@@ -1,5 +1,7 @@
 <?php
 
+use App\Actions\Domains\RecheckLinkDomains;
+use App\Models\BulkImport;
 use App\Models\Invitation;
 use App\Support\Outbox;
 use App\Support\Scheduler;
@@ -25,6 +27,18 @@ Artisan::command('invitations:purge {--days=30}', function () {
     $this->info("Removed {$count} expired or revoked invitations.");
 })->purpose('Remove old expired and revoked invitations');
 
+Artisan::command('domains:recheck', function (RecheckLinkDomains $recheck) {
+    $result = $recheck->handle();
+    $this->info("Checked {$result['checked']} domains; {$result['lapsed']} stopped serving after failed checks.");
+})->purpose('Check that verified branded domains still publish their TXT record');
+
+Artisan::command('imports:purge', function () {
+    $count = BulkImport::query()->where('created_at', '<', now()->subDays(BulkImport::KEEP_DAYS))->delete();
+    $this->info("Removed {$count} old bulk import results.");
+})->purpose('Remove bulk import result files older than 30 days');
+
 Schedule::command('starter:heartbeat')->everyMinute();
 Schedule::command('deliveries:retry')->everyMinute()->withoutOverlapping(10);
 Schedule::command('invitations:purge')->daily();
+Schedule::command('domains:recheck')->dailyAt('03:17')->withoutOverlapping(60);
+Schedule::command('imports:purge')->daily();
