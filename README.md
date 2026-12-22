@@ -4,7 +4,7 @@ Self-hosted campaign links. Give a campaign a short, editable address and a prin
 
 A café prints `/r/lunch` on a flyer. The link opens today's menu PDF. A manager sets it to expire at closing time, swaps the menu before lunch without reprinting anything, and exports the totals at the end of the campaign.
 
-Status: **0.1.0, not yet released.** Built on the shared [Laravel SaaS Starter](https://github.com/sreeni90/laravel-saas-starter) 0.1.0 (see `STARTER_VERSION` and `.starter-origin`).
+Status: **0.1.0, released 2026-12-22** ([release page](https://github.com/sreeni90/shortlink/releases/tag/v0.1.0)). Built on the shared [Laravel SaaS Starter](https://github.com/sreeni90/laravel-saas-starter) 0.1.0 (see `STARTER_VERSION` and `.starter-origin`).
 
 ## What it does
 
