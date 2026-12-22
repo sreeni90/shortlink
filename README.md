@@ -47,6 +47,16 @@ Anonymous link creation is not possible: links are created by verified workspace
 2. Open the link in a private window and check that the count went up on the link's page.
 3. Pause the campaign and scan the QR code again: it now returns "not found".
 
+## Screenshots
+
+At 360 px, from the keyboard-only browser pass (more, and 1280 px versions, in [docs/screenshots](docs/screenshots/README.md)):
+
+<p>
+<img src="docs/screenshots/links-360.png" alt="Link library at 360 px with a long alias and address" width="200">
+<img src="docs/screenshots/link-360.png" alt="Link details at 360 px" width="200">
+<img src="docs/screenshots/password-prompt-360.png" alt="Password prompt for a protected link at 360 px" width="200">
+</p>
+
 ## Requirements
 
 | Component | Supported targets |
@@ -82,6 +92,7 @@ Run the tests with `php artisan test` (SQLite by default). The MySQL-family chec
 - Bot detection is a user-agent list, so some previews may be counted and unusual browsers may be missed.
 - Counts are per UTC day. There is no per-visitor data and no unique-visitor count.
 - Reporters get no reply; reports go to operators only.
+- The keyboard pass at 360 px is scripted in headless Chrome; it has not been tried with a screen reader or on a real phone.
 
 ## Documentation
 
