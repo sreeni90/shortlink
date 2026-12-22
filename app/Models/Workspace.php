@@ -22,7 +22,7 @@ class Workspace extends Model
     public const RESERVED_SLUGS = [
         'admin', 'api', 'app', 'assets', 'build', 'dashboard', 'email', 'forgot-password', 'install',
         'invitations', 'livewire', 'login', 'logout', 'operator', 'profile', 'register',
-        'reset-password', 'settings', 'storage', 'up', 'user', 'w', 'workspaces', 'confirm-password',
+        'reset-password', 'settings', 'storage', 'up', 'user', 'w', 'r', 'report', 'reports', 'workspaces', 'confirm-password',
     ];
 
     public function owner(): BelongsTo
@@ -53,6 +53,11 @@ class Workspace extends Model
     public function deliveries(): HasMany
     {
         return $this->hasMany(Delivery::class);
+    }
+
+    public function shortLinks(): HasMany
+    {
+        return $this->hasMany(ShortLink::class);
     }
 
     public function isOwner(User $user): bool

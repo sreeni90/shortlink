@@ -54,3 +54,37 @@ Registration never grants a membership. Invitations are accepted once, by POST, 
 3. Put routes inside the `w/{ws}` group and load records through the workspace.
 4. Add feature tests for the happy path, a role that is refused (403) and a cross-workspace replay (404).
 5. Add new tables to the isolation test and check that `starter:backup` picks them up (it backs up every table that is not a framework table).
+
+## ShortLink
+
+Product code lives in `app/ShortLinks/` (alias and destination rules, unlock grants, visit counting, QR codes), `app/Actions/Links/`, `app/Policies/ShortLinkPolicy.php` and the controllers under `Links/`, `Public/` and `Operator/`.
+
+### Tables
+
+| Table | Purpose and constraints |
+| --- | --- |
+| `short_links` | `alias` (unique, kept after soft delete), `destination`, `status` (enabled or paused), `password_hash`, `expires_at`, `suspended_at` and `suspension_reason`, `revision`, `created_by`, `creation_key` (unique per workspace, makes a repeated create a no-op). Indexed on workspace and status. |
+| `daily_visits` | `short_link_id`, `day_utc`, `referrer_host` (empty string for direct), `count`. Unique on the first three; incremented with one upsert. |
+| `abuse_reports` | `short_link_id`, `category`, `description`, `submission_key` (unique), `reviewed_by`, `decision`, `resolved_at`. Operators only. |
+| `link_changes` | `short_link_id`, `actor_id`, `action`, `revision`, `destination_host`, `at`. Records the host only, so secret query parameters never reach the audit trail. |
+
+### Routes
+
+| Method and path | Access and behavior |
+| --- | --- |
+| `GET /w/{ws}/links`, `/links/create`, `/links/{id}`, `/links/{id}/edit` | Member. Library, new-link form, results and edit form. |
+| `POST /w/{ws}/links` | Member. Reserves the alias through the unique index; a generated alias retries up to 5 times. |
+| `PATCH /w/{ws}/links/{id}` | Author, manager or owner. Increments the revision, which invalidates old unlock grants. |
+| `POST /w/{ws}/links/{id}/status`, `DELETE /w/{ws}/links/{id}` | Author, manager or owner. Pause, resume, delete. Resume is refused while suspended. |
+| `GET /w/{ws}/links/{id}/qr` | Member. SVG, or PNG with `?format=png` when GD is present. Encodes the alias address only. |
+| `GET /w/{ws}/links/{id}/export` | Manager or owner. Streams aggregate rows as CSV. |
+| `GET /r/{alias}` | Public. Checks suspension, status, expiry, destination and password grant on every request, then answers `302` with `no-store, private`. |
+| `POST /r/{alias}/unlock` | Public. Checks the hash and grants session access for the current revision. Wrong passwords are rate limited per address and per link. |
+| `GET /report`, `POST /report`, `POST /reports/{alias}` | Public, throttled. Report a link without following it. |
+| `GET /operator/links`, `POST /operator/links/{id}/suspend`, `/restore`, `POST /operator/reports/{id}/dismiss` | Operator. The handbook names these `/admin/...`; they follow the starter's `/operator` prefix here. |
+
+### Rules
+
+- Every public response under `/r/` carries `Cache-Control: no-store, private`, so pausing, expiry and suspension apply to the next scan.
+- Order of checks on a visit: deleted or unknown (404), suspended (410), paused (404), expired at or after `expires_at` (410), password (prompt), then redirect and count.
+- Status, suspension, revision and owner are written only by actions with `forceFill`; nothing on `ShortLink` is mass assignable from a request.

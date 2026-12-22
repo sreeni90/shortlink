@@ -6,6 +6,7 @@
     $links = [];
     if ($workspace) {
         $links[] = ['Overview', route('workspaces.show', $workspace->slug), request()->routeIs('workspaces.show')];
+        $links[] = ['Links', route('links.index', $workspace->slug), request()->routeIs('links.*')];
         $links[] = ['Members', route('workspaces.members', $workspace->slug), request()->routeIs('workspaces.members')];
         $links[] = ['Files', route('files.index', $workspace->slug), request()->routeIs('files.*')];
         if ($role && $role->atLeast(\App\Enums\Role::Manager)) {
@@ -40,7 +41,8 @@
                     @endforeach
                     <a href="{{ route('profile.edit') }}" class="rounded px-3 py-3" @if (request()->routeIs('profile.*')) aria-current="page" @endif>Profile</a>
                     @if ($user?->is_operator)
-                        <a href="{{ route('operator.show') }}" class="rounded px-3 py-3" @if (request()->routeIs('operator.*')) aria-current="page" @endif>Installation</a>
+                        <a href="{{ route('operator.links.index') }}" class="rounded px-3 py-3" @if (request()->routeIs('operator.links.*')) aria-current="page" @endif>Abuse review</a>
+                        <a href="{{ route('operator.show') }}" class="rounded px-3 py-3" @if (request()->routeIs('operator.show')) aria-current="page" @endif>Installation</a>
                     @endif
                     <form method="POST" action="{{ route('logout') }}">@csrf<button class="w-full rounded px-3 py-3 text-left">Sign out</button></form>
                 </nav>
@@ -49,7 +51,8 @@
             <nav aria-label="Account" class="hidden items-center gap-4 text-sm sm:flex">
                 <a href="{{ route('profile.edit') }}" class="hover:underline" @if (request()->routeIs('profile.*')) aria-current="page" @endif>Profile</a>
                 @if ($user?->is_operator)
-                    <a href="{{ route('operator.show') }}" class="hover:underline" @if (request()->routeIs('operator.*')) aria-current="page" @endif>Installation</a>
+                    <a href="{{ route('operator.links.index') }}" class="hover:underline" @if (request()->routeIs('operator.links.*')) aria-current="page" @endif>Abuse review</a>
+                    <a href="{{ route('operator.show') }}" class="hover:underline" @if (request()->routeIs('operator.show')) aria-current="page" @endif>Installation</a>
                 @endif
                 <form method="POST" action="{{ route('logout') }}">@csrf<button class="hover:underline">Sign out</button></form>
             </nav>

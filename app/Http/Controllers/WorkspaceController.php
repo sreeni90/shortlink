@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Actions\Workspaces\CreateWorkspace;
 use App\Actions\Workspaces\DeleteWorkspace;
 use App\Http\Requests\WorkspaceRequest;
+use App\Models\DailyVisit;
 use App\Models\Delivery;
 use App\Models\Workspace;
 use App\Support\CurrentWorkspace;
@@ -41,6 +42,10 @@ class WorkspaceController extends Controller
             'role' => $current->role,
             'memberCount' => $workspace->memberships()->active()->count(),
             'fileCount' => $workspace->attachments()->count(),
+            'linkCount' => $workspace->shortLinks()->count(),
+            'redirectsWeek' => (int) DailyVisit::query()
+                ->whereIn('short_link_id', $workspace->shortLinks()->withTrashed()->select('id'))
+                ->where('day_utc', '>=', now('UTC')->subDays(6)->toDateString())->sum('count'),
             'pendingDeliveries' => $workspace->deliveries()->whereIn('state', [Delivery::PENDING, Delivery::FAILED])->count(),
             'schedulerRunning' => Scheduler::isRunning(),
         ]);

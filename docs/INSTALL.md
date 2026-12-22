@@ -46,6 +46,8 @@ php artisan starter:install
 - Sign in, open the workspace, upload a small text file and download it again.
 - Open **Installation** and send a test email. Check that it arrived.
 - Open a file's download link in a private window: it must ask you to sign in.
+- Create a link, open its address in a private window (you should land on the destination) and check that the link's page shows one redirect. Pause it and open the address again: it must say "not found".
+- Download the link's QR code and scan it with a phone. It must show your site's address, which comes from `APP_URL`.
 
 ## After install
 

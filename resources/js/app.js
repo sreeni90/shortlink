@@ -6,3 +6,28 @@ media.addEventListener('change', () => {
         document.documentElement.classList.toggle('dark', media.matches);
     }
 });
+
+// Copy buttons: data-copy holds the text. Without scripts the address stays visible to copy by hand.
+document.addEventListener('click', async (event) => {
+    const button = event.target.closest('[data-copy]');
+    if (!button) return;
+    try {
+        await navigator.clipboard.writeText(button.dataset.copy);
+        const label = button.textContent;
+        button.textContent = 'Copied';
+        setTimeout(() => { button.textContent = label; }, 1500);
+    } catch {
+        window.prompt('Copy the address', button.dataset.copy);
+    }
+});
+
+// New link form: show the exact public address while the alias is typed.
+document.querySelectorAll('[data-alias-input]').forEach((input) => {
+    const preview = document.querySelector('[data-alias-preview]');
+    if (!preview) return;
+    const update = () => {
+        const alias = input.value.trim().toLowerCase();
+        preview.textContent = preview.dataset.base + (alias || preview.dataset.random);
+    };
+    input.addEventListener('input', update);
+});

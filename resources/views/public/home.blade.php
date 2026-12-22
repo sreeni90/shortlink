@@ -1,5 +1,5 @@
 <x-layouts.guest :title="config('app.name')">
-    <p class="mb-6 text-zinc-700 dark:text-zinc-300">A self-hosted application built on the shared starter.</p>
+    <p class="mb-6 text-zinc-700 dark:text-zinc-300">Short, editable campaign links with printable QR codes. Pause a campaign and every printed code stops at once.</p>
     <div class="flex flex-wrap gap-3">
         @auth
             <a href="{{ route('dashboard') }}" class="btn-primary">Open dashboard</a>
@@ -10,4 +10,5 @@
             @endif
         @endauth
     </div>
+    <p class="mt-8 text-sm"><a class="link" href="{{ route('reports.create') }}">Report a link</a></p>
 </x-layouts.guest>

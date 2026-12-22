@@ -12,11 +12,15 @@ Include the affected version, the steps to reproduce, and what an attacker could
 | --- | --- |
 | 0.1.x | Yes, until 0.2.0 is released plus 90 days |
 
-Releases built on this starter run Laravel 13, which receives security fixes until March 17, 2028.
+ShortLink 0.1 runs Laravel 13, which receives security fixes until March 17, 2028.
 
 ## Disclosure
 
 Fixes are released as a patch version with an advisory that lists the affected versions, the impact and the update steps. Reporters are credited unless they ask not to be. Because each application generated from this starter is a separate repository, a starter fix is followed by a patch release in every affected application.
+
+## Abuse of short links
+
+To report a short link that leads to phishing, malware or other abuse, use the **Report a link** form at `/report` on the installation that serves it. Those reports go to that installation's operator, not to this project. Report problems in the ShortLink software itself through the private vulnerability reporting above.
 
 ## Scope notes for operators
 

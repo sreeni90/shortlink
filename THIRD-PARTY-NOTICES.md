@@ -2,12 +2,14 @@
 
 This project's own code is under the MIT license in [LICENSE](LICENSE). The release ZIP also contains the production dependencies below, each under its own license. Their license files are kept inside `vendor/`. The compiled stylesheet includes Tailwind CSS (MIT).
 
-Generated with `composer licenses --no-dev` for starter 0.1.0. Regenerate it when dependencies change.
+Generated with `composer licenses --no-dev` for ShortLink 0.1.0 (starter 0.1.0). Regenerate it when dependencies change.
 
 | Package | Version | License |
 | --- | --- | --- |
+| bacon/bacon-qr-code | v3.1.1 | BSD-2-Clause |
 | brick/math | 1.0.0 | MIT |
 | carbonphp/carbon-doctrine-types | 3.2.1 | MIT |
+| dasprid/enum | 1.0.7 | BSD-2-Clause |
 | dflydev/dot-access-data | v3.0.3 | MIT |
 | doctrine/inflector | 2.1.1 | MIT |
 | doctrine/lexer | 3.0.3 | MIT |

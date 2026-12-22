@@ -11,9 +11,13 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeliveryController;
 use App\Http\Controllers\InstallController;
 use App\Http\Controllers\InvitationController;
+use App\Http\Controllers\Links\ShortLinkController;
 use App\Http\Controllers\MembersController;
+use App\Http\Controllers\Operator\LinkReviewController;
 use App\Http\Controllers\Operator\OperatorController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Public\AbuseReportController;
+use App\Http\Controllers\Public\RedirectController;
 use App\Http\Controllers\TransferOwnershipController;
 use App\Http\Controllers\WorkspaceController;
 use App\Http\Controllers\WorkspaceSettingsController;
@@ -21,6 +25,18 @@ use Illuminate\Support\Facades\Route;
 
 // Public pages
 Route::view('/', 'public.home')->name('home');
+
+// Short links: evaluated on every request and never cached.
+Route::middleware('nostore')->group(function () {
+    Route::get('/r/{alias}', [RedirectController::class, 'show'])->name('links.redirect');
+    Route::post('/r/{alias}/unlock', [RedirectController::class, 'unlock'])->name('links.unlock');
+});
+
+// Abuse reports: public, throttled, no redirect required.
+Route::get('/report', [AbuseReportController::class, 'create'])->name('reports.create');
+Route::post('/report', [AbuseReportController::class, 'store'])->middleware('throttle:link-reports')->name('reports.store');
+Route::post('/reports/{alias}', [AbuseReportController::class, 'store'])->middleware('throttle:link-reports')->name('reports.store.alias');
+Route::get('/report/thanks', [AbuseReportController::class, 'thanks'])->name('reports.thanks');
 
 // Installer: closed until a setup secret exists, closed for good after setup.
 Route::prefix('install')->name('install.')->group(function () {
@@ -74,6 +90,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/', [OperatorController::class, 'show'])->name('show');
         Route::put('/', [OperatorController::class, 'update'])->name('update');
         Route::post('/test-mail', [OperatorController::class, 'testMail'])->middleware('throttle:auth-mail')->name('test-mail');
+
+        Route::get('/links', [LinkReviewController::class, 'index'])->name('links.index');
+        Route::post('/links/{link}/suspend', [LinkReviewController::class, 'suspend'])->whereNumber('link')->name('links.suspend');
+        Route::post('/links/{link}/restore', [LinkReviewController::class, 'restore'])->whereNumber('link')->name('links.restore');
+        Route::post('/reports/{report}/dismiss', [LinkReviewController::class, 'dismiss'])->whereNumber('report')->name('reports.dismiss');
     });
 
     // Workspace routes resolve {ws} through the user's active membership.
@@ -91,6 +112,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         Route::get('/activity', [ActivityController::class, 'index'])->name('activity.index');
         Route::get('/activity/export', [ActivityController::class, 'export'])->name('activity.export');
+
+        Route::get('/links', [ShortLinkController::class, 'index'])->name('links.index');
+        Route::get('/links/create', [ShortLinkController::class, 'create'])->name('links.create');
+        Route::post('/links', [ShortLinkController::class, 'store'])->name('links.store');
+        Route::get('/links/{link}', [ShortLinkController::class, 'show'])->whereNumber('link')->name('links.show');
+        Route::get('/links/{link}/edit', [ShortLinkController::class, 'edit'])->whereNumber('link')->name('links.edit');
+        Route::patch('/links/{link}', [ShortLinkController::class, 'update'])->whereNumber('link')->name('links.update');
+        Route::post('/links/{link}/status', [ShortLinkController::class, 'status'])->whereNumber('link')->name('links.status');
+        Route::delete('/links/{link}', [ShortLinkController::class, 'destroy'])->whereNumber('link')->name('links.destroy');
+        Route::get('/links/{link}/qr', [ShortLinkController::class, 'qr'])->whereNumber('link')->name('links.qr');
+        Route::get('/links/{link}/export', [ShortLinkController::class, 'export'])->whereNumber('link')->name('links.export');
 
         Route::post('/deliveries/{delivery}/retry', [DeliveryController::class, 'retry'])->whereNumber('delivery')->name('deliveries.retry');
     });

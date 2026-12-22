@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureInstalled;
 use App\Http\Middleware\EnsureOperator;
+use App\Http\Middleware\PrivateNoStore;
 use App\Http\Middleware\RequireRecentPassword;
 use App\Http\Middleware\ResolveWorkspace;
 use App\Http\Middleware\SecurityHeaders;
@@ -21,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'workspace' => ResolveWorkspace::class,
             'operator' => EnsureOperator::class,
+            'nostore' => PrivateNoStore::class,
             'recent.password' => RequireRecentPassword::class,
         ]);
         $middleware->redirectGuestsTo(fn () => route('login'));

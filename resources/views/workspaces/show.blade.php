@@ -5,7 +5,13 @@
         </div>
     @endif
     <p class="mb-6 text-zinc-700 dark:text-zinc-300">Your role: <strong>{{ $role->label() }}</strong></p>
+    <div class="mb-6 flex flex-wrap gap-3">
+        <a href="{{ route('links.create', $workspace->slug) }}" class="btn-primary">New link</a>
+        <a href="{{ route('links.index', $workspace->slug) }}" class="btn-secondary">Link library</a>
+    </div>
     <dl class="grid gap-4 sm:grid-cols-3">
+        <div class="card"><dt class="text-sm text-zinc-600 dark:text-zinc-400">Links</dt><dd class="text-2xl font-semibold">{{ $linkCount }}</dd></div>
+        <div class="card"><dt class="text-sm text-zinc-600 dark:text-zinc-400">Redirects, last 7 days (UTC)</dt><dd class="text-2xl font-semibold">{{ $redirectsWeek }}</dd></div>
         <div class="card"><dt class="text-sm text-zinc-600 dark:text-zinc-400">Members</dt><dd class="text-2xl font-semibold">{{ $memberCount }}</dd></div>
         <div class="card"><dt class="text-sm text-zinc-600 dark:text-zinc-400">Files</dt><dd class="text-2xl font-semibold">{{ $fileCount }}</dd></div>
         <div class="card"><dt class="text-sm text-zinc-600 dark:text-zinc-400">Emails waiting</dt><dd class="text-2xl font-semibold">{{ $pendingDeliveries }}</dd></div>

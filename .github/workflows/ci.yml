@@ -59,6 +59,7 @@ jobs:
       INSTALLER_TEST_DB_USERNAME: root
       INSTALLER_TEST_DB_PASSWORD: root
       RESTORE_TEST_DB_DATABASE: starter_restore
+      RACE_TEST_DB_DATABASE: starter_race
 
     steps:
       - uses: actions/checkout@v4
@@ -100,7 +101,7 @@ jobs:
           npm run build
 
       - name: Prepare databases
-        run: mysql -h127.0.0.1 -uroot -proot -e 'CREATE DATABASE starter_install; CREATE DATABASE starter_restore;'
+        run: mysql -h127.0.0.1 -uroot -proot -e 'CREATE DATABASE starter_install; CREATE DATABASE starter_restore; CREATE DATABASE starter_race;'
 
       - name: Check code style
         run: vendor/bin/pint --test
@@ -118,4 +119,6 @@ jobs:
           sleep 3
           curl -fsS http://127.0.0.1:8000/up > /dev/null
           curl -fsS http://127.0.0.1:8000/login | grep -q 'Sign in'
+          curl -fsS http://127.0.0.1:8000/report | grep -q 'Report a link'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/r/no-such-link)" = 404
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/install)" = 404
