@@ -6,6 +6,7 @@ Keep the current release available until the new one passes its checks. Never re
 
 | Upgrading to | From |
 | --- | --- |
+| 0.2.0 | 0.1.0. The update adds the `api_keys`, `link_domains` and `bulk_imports` tables and `short_links.link_domain_id`. Run `php artisan migrate --force`; existing links keep their addresses. Keep the cron entry so branded domains are rechecked daily. |
 | 0.1.0 | First release; there is nothing to upgrade from yet. |
 
 Each release lists here which earlier versions it accepts.

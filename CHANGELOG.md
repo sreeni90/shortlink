@@ -1,8 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-12-23)
 
+- Added API keys. Managers make workspace keys with `links:read` and/or `links:write`; a key is shown once, stored as a SHA-256 fingerprint, revocable, and stops working when its creator is no longer a manager. A REST API lists, reads, creates and deletes links (`/api/v1/links`), with `Idempotency-Key` support and a limit of 60 requests a minute per key.
+- Added bulk link creation from a CSV file (up to 500 rows): check the file first, create the rows that pass, and download a result file with each short address or the reason a row was refused.
+- Added branded domains. A workspace proves control of a domain with a DNS TXT record before it serves links; verified domains are rechecked daily. A branded host serves only its own links, their password prompts and the report form.
+- Added per-domain abuse handling: operators can suspend a whole domain with a reason, which stops all of its links until they restore it.
 - Publishing a release now builds the install ZIP and its SHA-256 file and attaches both to the release (`.github/workflows/release.yml`). The README explains how to install v0.1.0, which has no ZIP.
+- Updated Laravel to 13.49.
+- Upgrade from 0.1.0: replace the files and run `php artisan migrate --force`. Existing links keep their addresses.
 
 ## 0.1.0 (2026-12-22)
 

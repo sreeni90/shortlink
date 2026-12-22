@@ -1,6 +1,23 @@
 # Checks
 
-Results of the ShortLink acceptance cases (A02-T01 to A02-T06) and the shared release cases (S-T01 to S-T10). The starter's own run follows below for reference.
+Results of the ShortLink acceptance cases (A02-T01 to A02-T06), the 0.2.0 feature checks and the shared release cases (S-T01 to S-T10). The starter's own run follows below for reference.
+
+## ShortLink 0.2.0 run of 23 December 2026 (pre-release)
+
+Environment: Laravel 13.49.0, PHP 8.3.6, MariaDB 10.11.14 and SQLite. 218 tests passed on MariaDB with every MySQL-family check enabled; on SQLite 216 passed and 2 were skipped as before. Upgrading a 0.1.0 database on MariaDB with `php artisan migrate` kept existing links on the site's own address; the new migration rolls back and re-applies cleanly.
+
+| Feature | Result | Evidence |
+| --- | --- | --- |
+| API keys: hashed, shown once, scoped, revocable | Pass | `ApiKeyTest`: the create response is the only place the key appears (`no-store`); the table holds its SHA-256 and an 8-character prefix, never the key; members get 403 on the key screens; a revoked key gets 401 on its next request; a read-only key gets 403 on create and delete, a write-only key 403 on list. |
+| API keys: authorization | Pass | `ApiKeyTest`: a key stops working (403) when its creator is demoted to member or removed; another workspace's links return 404 on read and delete and never appear in the list; another workspace's key cannot be revoked (404). |
+| API: link rules and rate limits | Pass | `ApiKeyTest`: create uses the same alias, destination, expiry and domain rules as the form (422 with field errors), records the creator and an activity entry, and an `Idempotency-Key` replay returns the first link; delete keeps the alias reserved; the per-key limit answers 429 without slowing another key; 10 failed keys from one address block that address for a minute. Confirmed with curl against `php artisan serve`. |
+| Bulk links from CSV | Pass | `BulkImportTest`: "Check the file" reports every row and creates nothing; "Create links" creates the valid rows and reports taken aliases, duplicates within the file, bad addresses, past or malformed expiries, unknown domains and extra cells per row; a repeated upload creates nothing new; whole-file problems (unknown column, no destination column, empty, not UTF-8, too many rows) are shown on the file field; the result file lists every row and neutralizes formulas; colleagues cannot open another member's import, managers can; results are purged after 30 days. |
+| Branded domains: ownership check | Pass | `BrandedDomainTest` with a fake resolver: a domain serves nothing until the exact TXT value is published at `_shortlink-challenge.<host>`; a wrong value, a missing record and a failed lookup are refused with different messages; IP addresses, single labels, paths, ports and the site's own host are refused; only one workspace can hold a verified host, also when two verifications race at the unique index; the daily recheck stops a domain after 3 missing records in a row and ignores failed lookups. |
+| Branded domains: serving | Pass | `BrandedDomainTest`: a branded host redirects its own links only (other aliases 404), password prompts and unlocking work there, sign-in, dashboard, operator pages and the API are 404 there, a claimed but unverified host serves nothing, links keep working at the site's own address, a branded host cannot be a destination, and a domain in use cannot be removed. |
+| Per-domain abuse handling | Pass | `BrandedDomainTest`: an operator suspension stops every link on the domain with 410 on both hosts; the owner cannot remove it, re-verify it or create links on it; the library's Suspended filter shows the links; restoring brings them back; non-operators get 404 on the review routes. |
+| S-T08 Long labels, keyboard and 360 px | Pass | Browser pass run locally in headless Chromium: 41 checks (5 guest pages, 26 signed-in pages including Import CSV, an import result, Domains, API keys and Domains review, and 10 forms with bad input, 2 of them new), 0 problems. New screenshots in [docs/screenshots](screenshots/README.md). |
+
+Not tested for real: a DNS TXT lookup against a live domain (the system resolver is a thin wrapper over `dns_get_record()`; every test uses the fake), a branded domain actually routed to a web server with a TLS certificate, and the API from a third-party tool. MySQL 8.4 and PHP 8.4 run in CI.
 
 ## ShortLink run of 22 December 2026 (0.1.0, pre-release)
 

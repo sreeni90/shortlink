@@ -57,7 +57,7 @@ Registration never grants a membership. Invitations are accepted once, by POST, 
 
 ## ShortLink
 
-Product code lives in `app/ShortLinks/` (alias and destination rules, unlock grants, visit counting, QR codes), `app/Actions/Links/`, `app/Policies/ShortLinkPolicy.php` and the controllers under `Links/`, `Public/` and `Operator/`.
+Product code lives in `app/ShortLinks/` (alias, destination and hostname rules, unlock grants, visit counting, QR codes, the CSV reader, the DNS resolver and the API's link shape), `app/Actions/Links/`, `app/Actions/Domains/`, `app/Actions/ApiKeys/`, the middleware `AuthenticateApiKey` and `BrandedHost`, `app/Policies/ShortLinkPolicy.php` and the controllers under `Links/`, `Public/` and `Operator/`.
 
 ### Tables
 
@@ -67,6 +67,10 @@ Product code lives in `app/ShortLinks/` (alias and destination rules, unlock gra
 | `daily_visits` | `short_link_id`, `day_utc`, `referrer_host` (empty string for direct), `count`. Unique on the first three; incremented with one upsert. |
 | `abuse_reports` | `short_link_id`, `category`, `description`, `submission_key` (unique), `reviewed_by`, `decision`, `resolved_at`. Operators only. |
 | `link_changes` | `short_link_id`, `actor_id`, `action`, `revision`, `destination_host`, `at`. Records the host only, so secret query parameters never reach the audit trail. |
+| `link_domains` (0.2.0) | `workspace_id`, `hostname` (unique per workspace), `verification_token`, `verified_hostname` (set only while verified; unique, so one workspace at a time serves a host), `verified_at`, `last_checked_at`, `failed_checks`, `suspended_at`, `suspension_reason`, `suspended_by`, `created_by`. |
+| `short_links.link_domain_id` (0.2.0) | The branded domain chosen at creation, or null for the site's own address. Never changed afterwards, so the printed address stays fixed. |
+| `api_keys` (0.2.0) | `workspace_id`, `user_id` (the key acts with this person's rights), `name`, `prefix` (shown to tell keys apart), `token_hash` (SHA-256, unique; the key itself is never stored), `scopes`, `last_used_at`, `revoked_at`, `revoked_by`. |
+| `bulk_imports` (0.2.0) | `workspace_id`, `user_id`, `import_key` (unique per workspace, makes a repeated upload a no-op), `filename`, row counts and the per-row `results` behind the downloadable result file. Purged after 30 days. |
 
 ### Routes
 
@@ -82,9 +86,18 @@ Product code lives in `app/ShortLinks/` (alias and destination rules, unlock gra
 | `POST /r/{alias}/unlock` | Public. Checks the hash and grants session access for the current revision. Wrong passwords are rate limited per address and per link. |
 | `GET /report`, `POST /report`, `POST /reports/{alias}` | Public, throttled. Report a link without following it. |
 | `GET /operator/links`, `POST /operator/links/{id}/suspend`, `/restore`, `POST /operator/reports/{id}/dismiss` | Operator. The handbook names these `/admin/...`; they follow the starter's `/operator` prefix here. |
+| `GET /w/{ws}/links/import`, `POST /w/{ws}/links/import` | Member, throttled. `mode=check` reports each row and creates nothing; `mode=create` creates the rows that pass through `CreateShortLink`, one creation key per line. |
+| `GET /w/{ws}/links/import/{id}`, `/result.csv`, `GET /w/{ws}/links/import/template.csv` | The importer, or a manager or owner. Result screen and spreadsheet-safe result file. |
+| `GET/POST /w/{ws}/domains`, `POST /w/{ws}/domains/{id}/verify`, `DELETE /w/{ws}/domains/{id}` | Manager or owner. Add, verify by DNS TXT (throttled), remove (refused while links use it or while suspended). |
+| `GET/POST /w/{ws}/api-keys`, `DELETE /w/{ws}/api-keys/{id}` | Verified manager or owner. The new key is in the create response only (`no-store`), never flashed or logged. |
+| `GET /operator/domains`, `POST /operator/domains/{id}/suspend`, `/restore` | Operator. Per-domain abuse handling. |
+| `GET /api/v1/links`, `GET /api/v1/links/{id}`, `POST /api/v1/links`, `DELETE /api/v1/links/{id}` | API key with `links:read` or `links:write`. The key decides the workspace. Rate limited per key; failed keys per address. |
 
 ### Rules
 
 - Every public response under `/r/` carries `Cache-Control: no-store, private`, so pausing, expiry and suspension apply to the next scan.
-- Order of checks on a visit: deleted or unknown (404), suspended (410), paused (404), expired at or after `expires_at` (410), password (prompt), then redirect and count.
+- On a verified branded host, `BrandedHost` allows only the redirect, unlock and report routes, and the redirect only finds that domain's links. A claimed but unverified host answers `404` to everything.
+- Order of checks on a visit: deleted or unknown (404), suspended link or suspended domain (410), paused (404), expired at or after `expires_at` (410), password (prompt), then redirect and count.
+- Branded hosts that serve links count as this installation's own hosts, so links may not point at them.
+- An API key is checked on every request: unrevoked, its creator still an active, verified manager or owner of its workspace, and the route's scope present.
 - Status, suspension, revision and owner are written only by actions with `forceFill`; nothing on `ShortLink` is mass assignable from a request.

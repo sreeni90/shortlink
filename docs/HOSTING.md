@@ -39,8 +39,20 @@ Use the panel's actual PHP binary and path. If the panel has separate time field
 | Email retries | Every minute, bounded batches (`deliveries:retry`). | Owners see "Email not sent yet" and can press **Retry**. |
 | Expired invitations | Removed daily after 30 days (`invitations:purge`). | Still refused on every request; rows stay until removed. |
 | Heartbeat | Recorded every minute (`starter:heartbeat`). | Dashboard and **Installation** say scheduled tasks are not running. |
+| Branded domain recheck | Daily (`domains:recheck`): a domain whose TXT record is missing 3 days in a row stops serving. | Verified domains keep serving even if their record is removed. |
+| Old CSV import results | Removed after 30 days (`imports:purge`). | Result files stay until removed. |
 
 On a five-minute plan everything still works; retries just happen less often.
+
+## Branded domains
+
+A workspace proves it controls a domain with a DNS TXT record, but the domain also has to reach this installation, and that is a server task:
+
+1. The domain owner points a CNAME (or an A/AAAA record) at the installation's host. Set `SHORTLINK_DOMAIN_TARGET` in `.env` if the CNAME target should be something other than the host in `APP_URL`.
+2. Add the domain to the web server so it serves the same `public/` folder: an alias, parked or add-on domain on shared hosting, a `server_name` on nginx, a `ServerAlias` on Apache.
+3. Give it a TLS certificate. Branded addresses use `https://` whenever `APP_URL` does. Most panels issue Let's Encrypt certificates for alias domains; Caddy can do it on demand.
+
+Until all three are done, the domain may show as verified on the **Domains** screen while visitors cannot reach it. A branded host serves only `/r/…` and the report form; everything else is `404` there. DNS lookups use PHP's `dns_get_record()`, so the server must be allowed to make DNS queries.
 
 ## Never expose the project root
 
