@@ -1,0 +1,155 @@
+{
+    "login": {
+        "emailField": "#field-email",
+        "email": "owner@example.org",
+        "password": "Browser-Check-Pass-9"
+    },
+    "guestPaths": [
+        "/",
+        "/login",
+        "/forgot-password",
+        "/report",
+        "/r/members-only"
+    ],
+    "startPaths": [
+        "/dashboard",
+        "/w/{ws}/links",
+        "/w/{ws}/links/create",
+        "/profile",
+        "/workspaces/create",
+        "/operator",
+        "/operator/links"
+    ],
+    "exclude": [
+        "^/logout",
+        "/export",
+        "/download",
+        "\\.(png|svg|csv|zip|json|xml|txt)$",
+        "^/email/verify",
+        "^/reset-password",
+        "/files/\\d+$",
+        "^/r/",
+        "/qr$"
+    ],
+    "maxPages": 30,
+    "errorForms": [
+        {
+            "name": "sign in with a wrong password",
+            "path": "/login",
+            "fields": {
+                "#field-email": "owner@example.org",
+                "#field-password": "Not-The-Password-1"
+            }
+        },
+        {
+            "name": "reset with an invalid email",
+            "path": "/forgot-password",
+            "removeRequired": true,
+            "fields": {
+                "#field-email": "not-an-email"
+            }
+        },
+        {
+            "name": "protected link with a wrong password",
+            "path": "/r/members-only",
+            "fields": {
+                "#field-password": "Not-The-Password-1"
+            }
+        },
+        {
+            "name": "abuse report that is too short",
+            "path": "/report",
+            "removeRequired": true,
+            "fields": {
+                "#field-alias": "no-such-link-anywhere",
+                "#description": "short"
+            }
+        },
+        {
+            "name": "profile with an empty name",
+            "path": "/profile",
+            "signedIn": true,
+            "removeRequired": true,
+            "fields": {
+                "#field-name": ""
+            }
+        },
+        {
+            "name": "new password too short",
+            "path": "/profile",
+            "signedIn": true,
+            "removeRequired": true,
+            "fields": {
+                "#pw-current": "Not-The-Password-1",
+                "#field-password": "short",
+                "#field-password_confirmation": "other"
+            }
+        },
+        {
+            "name": "workspace name over 120 characters",
+            "path": "/workspaces/create",
+            "signedIn": true,
+            "removeRequired": true,
+            "fields": {
+                "#field-name": "A workspace name that keeps going well past the limit so the error message has to wrap neatly inside a narrow phone screen without any sideways scrolling"
+            }
+        },
+        {
+            "name": "link with a bad address and alias",
+            "path": "/w/{ws}/links/create",
+            "signedIn": true,
+            "removeRequired": true,
+            "fields": {
+                "#field-destination": "not a web address",
+                "#field-alias": "Bad Alias!"
+            }
+        }
+    ],
+    "keyScreens": [
+        {
+            "name": "home",
+            "match": "^/$",
+            "label": "Home page"
+        },
+        {
+            "name": "password-prompt",
+            "match": "^/r/members-only$",
+            "label": "Password prompt for a protected link"
+        },
+        {
+            "name": "report",
+            "match": "^/report$",
+            "label": "Report a link"
+        },
+        {
+            "name": "report-error",
+            "match": "^/report-error$",
+            "label": "Report a link with errors"
+        },
+        {
+            "name": "links",
+            "match": "^/w/[^/]+/links$",
+            "label": "Links"
+        },
+        {
+            "name": "create-link-error",
+            "match": "^/w/[^/]+/links/create-error$",
+            "label": "New link with errors"
+        },
+        {
+            "name": "link",
+            "match": "^/w/[^/]+/links/1$",
+            "label": "Link details"
+        },
+        {
+            "name": "link-review",
+            "match": "^/operator/links$",
+            "label": "Link review (operator)"
+        },
+        {
+            "name": "members",
+            "match": "^/w/[^/]+/members$",
+            "label": "Members"
+        }
+    ]
+}
